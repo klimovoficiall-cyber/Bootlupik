@@ -56,19 +56,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (name === "Прошивка") {
       const panel = document.createElement("div");
-      panel.className = "flash-panel";
+      panel.className = "flash-panel os-android";
       panel.innerHTML = `
-        <div class="flash-kicker">BOOTLAB / VIRTUAL DEVICE</div>
-        <h3>Firmware Lab</h3>
-        <p class="flash-note">Только браузерная симуляция. Настоящий телефон не подключается, разделы памяти не меняются.</p>
-        <label class="flash-label" for="flashOs">Операционная система</label>
+        <div class="flash-os-header">
+          <div class="flash-os-mark" id="flashMark">A</div>
+          <div><div class="flash-kicker" id="flashKicker">ANDROID / AOSP</div><h3 id="flashOsTitle">Android Flash Console</h3></div>
+        </div>
+        <p class="flash-note" id="flashOsNote">Виртуальная прошивка. Все события и ошибки существуют только на этой странице.</p>
+        <label class="flash-label" for="flashOs">Выбрать систему</label>
         <select class="flash-select" id="flashOs">
-          <option>Android / AOSP</option><option>Linux (postmarketOS)</option><option>Ubuntu Touch</option><option>iOS (концепт)</option><option>Windows Phone (концепт)</option><option>HyperOS (концепт)</option><option>Nothing OS (концепт)</option>
+          <option value="android">Android / AOSP</option>
+          <option value="hyper">Xiaomi HyperOS</option>
+          <option value="linux">Linux / postmarketOS</option>
+          <option value="ubuntu">Ubuntu Touch</option>
+          <option value="ios">iOS (концепт)</option>
+          <option value="windows">Windows Phone (концепт)</option>
+          <option value="nothing">Nothing OS (концепт)</option>
         </select>
-        <div class="flash-actions"><button class="flash-btn" id="flashStart">Начать симуляцию</button><button class="flash-btn secondary" id="flashReset">Сбросить</button></div>
+        <div class="flash-os-preview" id="flashPreview">
+          <div class="flash-preview-top"><span id="flashPreviewName">ANDROID</span><span id="flashPreviewState">BOOT MANAGER</span></div>
+          <div class="flash-preview-body"><div class="flash-preview-logo" id="flashLogo">◉</div><div id="flashPreviewLine">Waiting for virtual image…</div><div class="flash-preview-sub" id="flashPreviewSub">AOSP recovery environment</div></div>
+        </div>
+        <div class="flash-actions"><button class="flash-btn" id="flashStart">Прошить виртуально</button><button class="flash-btn secondary" id="flashReset">Сбросить</button></div>
         <div class="flash-progress"><span id="flashBar"></span></div>
-        <div class="flash-status" id="flashStatus">Ожидание команды. Выбери систему.</div>
-        <div class="flash-label">Вызвать виртуальную ошибку</div>
+        <div class="flash-status" id="flashStatus">Ожидание. Выбери ОС и запусти симуляцию.</div>
+        <div class="flash-result" id="flashResult"></div>
+        <div class="flash-label">Ручной просмотр системных ошибок</div>
         <div class="flash-errors">
           <button class="flash-error-btn" data-error="bootloop">BOOTLOOP</button>
           <button class="flash-error-btn" data-error="kernel">KERNEL PANIC</button>
@@ -76,6 +89,14 @@ document.addEventListener("DOMContentLoaded", () => {
           <button class="flash-error-btn" data-error="edl">EDL MODE</button>
           <button class="flash-error-btn" data-error="verity">AVB / VERITY</button>
           <button class="flash-error-btn" data-error="init">INIT CRASH</button>
+          <button class="flash-error-btn" data-error="slot">SLOT A/B ERROR</button>
+          <button class="flash-error-btn" data-error="watchdog">WATCHDOG</button>
+          <button class="flash-error-btn" data-error="ramdisk">RAMDISK ERROR</button>
+          <button class="flash-error-btn" data-error="signature">SIGNATURE FAIL</button>
+          <button class="flash-error-btn" data-error="storage">I/O STORAGE</button>
+          <button class="flash-error-btn" data-error="recovery">RECOVERY FAIL</button>
+          <button class="flash-error-btn" data-error="bootmgr">BOOT MANAGER</button>
+          <button class="flash-error-btn" data-error="services">SYSTEM SERVICES</button>
         </div>
         <pre class="flash-error-output" id="flashError"></pre>
       `;
@@ -83,45 +104,137 @@ document.addEventListener("DOMContentLoaded", () => {
       const status = panel.querySelector("#flashStatus");
       const bar = panel.querySelector("#flashBar");
       const output = panel.querySelector("#flashError");
+      const result = panel.querySelector("#flashResult");
+      const osSelect = panel.querySelector("#flashOs");
+      const previewLine = panel.querySelector("#flashPreviewLine");
+      const previewSub = panel.querySelector("#flashPreviewSub");
+      const previewName = panel.querySelector("#flashPreviewName");
+      const previewState = panel.querySelector("#flashPreviewState");
+      const profiles = {
+        android: {cls:"os-android",name:"ANDROID",kicker:"ANDROID / AOSP",title:"Android Flash Console",mark:"A",logo:"◉",line:"Waiting for virtual image…",sub:"AOSP recovery environment",states:["Checking boot image","Verifying virtual partitions","Starting Android runtime"],success:"ANDROID SYSTEM READY",chance:4},
+        hyper: {cls:"os-hyper",name:"HYPEROS",kicker:"XIAOMI / HYPEROS",title:"HyperOS MiFlash UI",mark:"mi",logo:"◈",line:"MiFlash virtual session ready",sub:"HyperOS fastboot concept",states:["Checking super image","Verifying dynamic partitions","Starting HyperOS UI"],success:"HYPEROS BOOTED",chance:3},
+        linux: {cls:"os-linux",name:"GNU/LINUX",kicker:"LINUX / POSTMARKETOS",title:"Linux Boot Terminal",mark:"$",logo:"⌘",line:"root@bootlab:~# _",sub:"initramfs environment",states:["Loading kernel image","Mounting virtual rootfs","Starting init process"],success:"LINUX LOGIN READY",chance:7},
+        ubuntu: {cls:"os-ubuntu",name:"UBUNTU TOUCH",kicker:"UBPORTS / UBUNTU TOUCH",title:"UBports Installer UI",mark:"u",logo:"◉",line:"Ubuntu Touch installer idle",sub:"Recovery and system image concept",states:["Checking system image","Preparing virtual system","Launching Lomiri shell"],success:"UBUNTU TOUCH STARTED",chance:5},
+        ios: {cls:"os-ios",name:"iOS CONCEPT",kicker:"APPLE / IOS CONCEPT",title:"Apple Restore Interface",mark:"●",logo:"●",line:"Waiting for restore package",sub:"Illustrative interface — not real iOS",states:["Inspecting restore bundle","Checking virtual firmware","Starting SpringBoard concept"],success:"IOS CONCEPT LOADED",chance:2},
+        windows: {cls:"os-windows",name:"WINDOWS PHONE",kicker:"WINDOWS / MOBILE CONCEPT",title:"Windows Device Recovery",mark:"⊞",logo:"⊞",line:"Device recovery is standing by",sub:"Windows Phone visual concept",states:["Checking FFU package","Preparing virtual image","Starting mobile shell"],success:"WINDOWS MOBILE STARTED",chance:4},
+        nothing: {cls:"os-nothing",name:"NOTHING OS",kicker:"NOTHING / OS CONCEPT",title:"Nothing Flash Interface",mark:"·",logo:"⠿",line:"Glyph recovery waiting",sub:"Nothing OS visual concept",states:["Scanning virtual payload","Checking system slots","Starting Glyph interface"],success:"NOTHING OS STARTED",chance:3}
+      };
+      const errorCatalog = {
+        bootloop:{title:"BOOTLOOP",text:"BOOT: restart detected (SIMULATED)\nThe virtual startup sequence returned to its beginning.\nState: repeated boot attempt."},
+        kernel:{title:"KERNEL PANIC",text:"Kernel panic - not syncing: fatal exception\nCPU: 0 PID: 1 Comm: init\nCall Trace:\n bootlab_virtual_fault+0x20/0x40\n panic+0x118/0x2f0"},
+        mount:{title:"FAILED TO MOUNT",text:"VFS: virtual root filesystem unavailable\nMount stage: FAILED (SIMULATED)\nThe demo cannot continue booting."},
+        edl:{title:"EDL MODE",text:"EMERGENCY DOWNLOAD STATE (SIMULATED)\nVirtual device state: 9008-like screen\nNo USB device is accessed."},
+        verity:{title:"AVB / VERITY",text:"Verified Boot: verification result invalid (SIMULATED)\nVirtual boot state: verification warning\nNo real security settings are changed."},
+        init:{title:"INIT CRASH",text:"init: critical virtual process stopped\nKernel panic - not syncing: init process failure"},
+        slot:{title:"SLOT A/B ERROR",text:"BOOT CONTROL: virtual slot metadata mismatch\nActive slot: _ (SIMULATED)\nFallback state: unavailable in this demo."},
+        watchdog:{title:"WATCHDOG",text:"watchdog: virtual boot stage timed out\nSystem state: watchdog restart requested (SIMULATED)."},
+        ramdisk:{title:"RAMDISK ERROR",text:"initramfs: virtual archive could not be read\nEarly userspace startup failed (SIMULATED)."},
+        signature:{title:"SIGNATURE FAIL",text:"IMAGE CHECK: simulated signature mismatch\nRestore process stopped at verification stage."},
+        storage:{title:"I/O STORAGE",text:"blk_update_request: virtual I/O error\nStorage state: read failure (SIMULATED)."},
+        recovery:{title:"RECOVERY FAIL",text:"Recovery environment did not start (SIMULATED)\nVirtual recovery state: unavailable."},
+        bootmgr:{title:"BOOT MANAGER",text:"BOOT MANAGER: no valid virtual boot entry\nStartup selection failed (SIMULATED)."},
+        services:{title:"SYSTEM SERVICES",text:"system_server: virtual service startup failed\nUI session could not be created (SIMULATED)."}
+      };
+      // Each OS has its own weighted failure table. Success is deliberately rare.
+      const weights = {
+        android:{bootloop:18,kernel:12,mount:10,verity:12,init:10,slot:9,watchdog:7,ramdisk:6,signature:5,storage:4,recovery:3,bootmgr:2,services:2,edl:0},
+        hyper:{bootloop:17,kernel:8,mount:8,verity:16,init:8,slot:13,watchdog:6,ramdisk:5,signature:7,storage:4,recovery:3,bootmgr:2,services:1,edl:2},
+        linux:{bootloop:10,kernel:23,mount:18,verity:3,init:14,slot:2,watchdog:8,ramdisk:9,signature:2,storage:5,recovery:3,bootmgr:1,services:2,edl:0},
+        ubuntu:{bootloop:13,kernel:10,mount:13,verity:5,init:12,slot:3,watchdog:8,ramdisk:10,signature:5,storage:5,recovery:10,bootmgr:2,services:4,edl:0},
+        ios:{bootloop:12,kernel:2,mount:2,verity:0,init:4,slot:3,watchdog:8,ramdisk:3,signature:25,storage:7,recovery:15,bootmgr:12,services:10,edl:0},
+        windows:{bootloop:13,kernel:3,mount:4,verity:0,init:4,slot:5,watchdog:9,ramdisk:3,signature:16,storage:6,recovery:15,bootmgr:15,services:10,edl:0},
+        nothing:{bootloop:18,kernel:8,mount:7,verity:12,init:9,slot:10,watchdog:7,ramdisk:5,signature:8,storage:5,recovery:4,bootmgr:2,services:3,edl:5}
+      };
       let runToken = 0;
-      panel.querySelector("#flashStart").addEventListener("click", () => {
-        const token = ++runToken;
-        const os = panel.querySelector("#flashOs").value;
-        const steps = ["Проверка виртуального образа…","Проверка совместимости…","Подготовка виртуальных разделов…","Запись демонстрационных данных…","Проверка загрузочной записи…","Готово: виртуальная система загружена."];
-        let n = 0;
+      function updateOs() {
+        const key = osSelect.value;
+        const p = profiles[key];
+        panel.className = "flash-panel " + p.cls;
+        panel.querySelector("#flashMark").textContent = p.mark;
+        panel.querySelector("#flashKicker").textContent = p.kicker;
+        panel.querySelector("#flashOsTitle").textContent = p.title;
+        panel.querySelector("#flashLogo").textContent = p.logo;
+        previewName.textContent = p.name;
+        previewState.textContent = "BOOT MANAGER";
+        previewLine.textContent = p.line;
+        previewSub.textContent = p.sub;
+        status.textContent = "Шанс успеха: " + p.chance + "%. Остальное — разные виртуальные ошибки.";
+        result.textContent = "";
         output.classList.remove("visible");
         bar.style.width = "0%";
-        status.textContent = os + ": запуск симуляции…";
+      }
+      osSelect.addEventListener("change", () => { runToken++; updateOs(); });
+      updateOs();
+
+      function showError(key) {
+        const item = errorCatalog[key];
+        output.textContent = item.title + "\n\n" + item.text;
+        output.classList.add("visible");
+        result.textContent = "СИСТЕМНЫЙ СБОЙ / " + item.title;
+        result.className = "flash-result failed";
+        previewState.textContent = "BOOT FAILED";
+      }
+      panel.querySelector("#flashStart").addEventListener("click", () => {
+        const token = ++runToken;
+        const key = osSelect.value;
+        const p = profiles[key];
+        const steps = p.states;
+        let n = 0;
+        let outcome = null;
+        const pool = weights[key];
+        const roll = Math.random() * (100 - p.chance);
+        let cursor = 0;
+        for (const [errorKey, weight] of Object.entries(pool)) {
+          cursor += weight;
+          if (roll < cursor) { outcome = errorKey; break; }
+        }
+        if (!outcome) outcome = Object.keys(pool).find(k => pool[k] > 0);
+        const success = Math.random() * 100 < p.chance;
+        output.classList.remove("visible");
+        result.textContent = "";
+        result.className = "flash-result";
+        bar.style.width = "0%";
+        status.textContent = "Запуск " + p.name + " — проверка виртуального образа…";
+        previewState.textContent = "INSTALLING";
         const tick = () => {
           if (token !== runToken) return;
-          status.textContent = steps[n];
-          bar.style.width = Math.round(((n + 1) / steps.length) * 100) + "%";
+          const pct = Math.round(((n + 1) / (steps.length + 1)) * 100);
+          bar.style.width = pct + "%";
+          previewLine.textContent = steps[n] + "…";
+          status.textContent = "[" + String(pct).padStart(3," ") + "%] " + steps[n] + "…";
           n++;
-          if (n < steps.length) setTimeout(tick, 650);
-          else status.textContent += " Реальное устройство не затронуто.";
+          if (n < steps.length) setTimeout(tick, 700);
+          else setTimeout(() => {
+            if (token !== runToken) return;
+            if (success) {
+              bar.style.width = "100%";
+              previewState.textContent = "SYSTEM READY";
+              previewLine.textContent = p.success;
+              previewSub.textContent = "Virtual first boot completed";
+              status.textContent = "Редкий удачный исход! Виртуальная установка завершена.";
+              result.textContent = "✓ УСПЕШНАЯ ПЕРЕПРОШИВКА — " + p.name;
+              result.className = "flash-result succeeded";
+            } else {
+              bar.style.width = "100%";
+              showError(outcome);
+              status.textContent = "Симуляция завершилась ошибкой. Попробуй другую ОС.";
+            }
+          }, 450);
         };
         tick();
       });
       panel.querySelector("#flashReset").addEventListener("click", () => {
         runToken++;
-        bar.style.width = "0%";
-        status.textContent = "Симуляция сброшена. Устройство виртуальное.";
-        output.classList.remove("visible");
+        updateOs();
+        status.textContent = "Сброшено. Виртуальное устройство готово.";
+        previewState.textContent = "BOOT MANAGER";
+        previewLine.textContent = profiles[osSelect.value].line;
       });
-      const errors = {
-        bootloop: "BOOT FAILED\nDevice entered a simulated boot loop.\nCause: virtual boot process restarted repeatedly.",
-        kernel: "Kernel panic - not syncing: Fatal exception\nCPU: 0 PID: 1 Comm: init\nCall Trace:\n bootlab_fault+0x20/0x40\n panic+0x118/0x2f0",
-        mount: "VFS: Unable to mount root fs on unknown-block(0,0)\nKernel panic - not syncing: VFS mount failure",
-        edl: "QUALCOMM HS-USB 9008 (SIMULATED)\nEDL MODE\nVirtual emergency download state. No USB device is accessed.",
-        verity: "dm-verity: data corruption detected (SIMULATED)\nAVB: verification failed\nBoot state: orange",
-        init: "init: critical process exited (SIMULATED)\nKernel panic - not syncing: Attempted to terminate init!"
-      };
       panel.querySelectorAll("[data-error]").forEach(button => button.addEventListener("click", () => {
         runToken++;
         bar.style.width = "0%";
-        status.textContent = "Вызвана учебная ошибка: " + button.dataset.error.toUpperCase();
-        output.textContent = errors[button.dataset.error];
-        output.classList.add("visible");
+        showError(button.dataset.error);
+        status.textContent = "Ручной просмотр ошибки. Никаких действий с устройством нет.";
       }));
     }
 
