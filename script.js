@@ -182,7 +182,8 @@ document.addEventListener("DOMContentLoaded", () => {
         let n = 0;
         let outcome = null;
         const pool = weights[key];
-        const roll = Math.random() * (100 - p.chance);
+        const totalWeight = Object.values(pool).reduce((sum, weight) => sum + weight, 0);
+        const roll = Math.random() * totalWeight;
         let cursor = 0;
         for (const [errorKey, weight] of Object.entries(pool)) {
           cursor += weight;
