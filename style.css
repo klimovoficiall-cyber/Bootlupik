@@ -47,3 +47,28 @@ body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 38%,#2
 footer{font:10px/1.4 monospace;letter-spacing:2px;color:#7e8797;display:flex;align-items:center;gap:9px}.brand-mark{color:#9ebeff;font-size:16px}.footer-divider{color:#3f4653}
 @media(max-height:700px){.phone{min-height:550px}.date-widget{margin-bottom:18px}.app-grid{gap:15px 8px}.icon{width:51px;height:51px}.dock .icon{width:47px;height:47px}.tux{width:112px;height:120px}.panic-content{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* Photos app */
+.photos-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:22px -8px 0}
+.photo-tile{aspect-ratio:1/1;border-radius:13px;overflow:hidden;background:#c8ccd4;position:relative}
+.photo-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-tile span{position:absolute;left:7px;bottom:7px;color:#fff;font-size:10px;font-weight:600;text-shadow:0 1px 5px #000;background:#0005;padding:3px 6px;border-radius:6px}
+.app-view:has(.photos-gallery){overflow-y:auto;padding-bottom:50px}
+.app-view:has(.photos-gallery) .app-view-content{margin-top:24px}
+.app-view:has(.photos-gallery) .home-indicator{position:fixed;bottom:16px}
+#screen{touch-action:pan-y}
+.home-indicator{touch-action:none}
+.panic{background:#050505;display:block;overflow:auto;color:#ddd;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.panic-content{width:100%;min-height:100%;padding:16px 13px 36px;text-align:left;opacity:0;animation:reveal .35s ease .15s forwards}
+.linux-brand{display:flex;align-items:center;gap:12px;margin:0 0 15px;color:#ddd;font-size:15px;font-weight:700}
+.linux-brand img{width:42px;height:50px;object-fit:contain;background:#fff;border-radius:5px;padding:2px}
+.panic-console{font-size:10px;line-height:1.55;overflow-wrap:anywhere;color:#c9c9c9}
+.panic-console>div{margin:0 0 2px}
+.console-header{color:#e5e5e5}
+.console-gap{color:#888;margin:7px 0!important}
+.console-call{color:#fff;font-weight:700}
+.console-error{color:#ff7373;font-weight:700;margin:9px 0!important}
+.console-muted{color:#888}
+.console-stop{color:#f2f2f2;margin-top:12px!important;font-weight:700}
+.panic .refresh-hint{font:10px/1.5 ui-monospace,monospace;color:#777;margin-top:18px;border-top:1px solid #333;padding-top:10px}
+@media(min-width:420px){.panic-content{padding:24px 20px 40px}.panic-console{font-size:11px}}
