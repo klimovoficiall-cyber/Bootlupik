@@ -259,11 +259,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
       function showError(key) {
         const item = errorCatalog[key];
-        output.textContent = item.title + "\n\n" + item.text;
-        output.classList.add("visible");
-        result.textContent = "СИСТЕМНЫЙ СБОЙ / " + item.title;
-        result.className = "flash-result failed";
-        previewState.textContent = "BOOT FAILED";
+        runToken++;
+        let crash = screen.querySelector("#systemCrashScreen");
+        if (!crash) {
+          crash = document.createElement("section");
+          crash.id = "systemCrashScreen";
+          crash.className = "system-crash-screen";
+          crash.setAttribute("role", "alert");
+          crash.setAttribute("aria-live", "assertive");
+          screen.append(crash);
+        }
+        home.classList.add("hidden");
+        appView.classList.add("hidden");
+        panic.classList.add("hidden");
+        crash.innerHTML = "";
+        const top = document.createElement("div");
+        top.className = "crash-topline";
+        top.textContent = "BOOTLAB SYSTEM FAILURE";
+        const icon = document.createElement("div");
+        icon.className = "crash-sad";
+        icon.textContent = ":(";
+        const title = document.createElement("h1");
+        title.textContent = item.title;
+        const subtitle = document.createElement("p");
+        subtitle.className = "crash-subtitle";
+        subtitle.textContent = "Произошла критическая системная ошибка.";
+        const details = document.createElement("pre");
+        details.className = "crash-details";
+        details.textContent = item.text + "\n\nSIMULATION ONLY — NO REAL DEVICE ERROR";
+        const hint = document.createElement("p");
+        hint.className = "crash-hint";
+        hint.textContent = "Система остановлена. Для продолжения требуется перезагрузка.";
+        const reboot = document.createElement("button");
+        reboot.className = "crash-reboot";
+        reboot.type = "button";
+        reboot.textContent = "⏻  Перезагрузить";
+        reboot.addEventListener("click", () => {
+          crash.remove();
+          home.classList.remove("hidden");
+          appView.classList.add("hidden");
+          panic.classList.add("hidden");
+          runToken++;
+        });
+        crash.append(top, icon, title, subtitle, details, hint, reboot);
       }
       panel.querySelector("#flashStart").addEventListener("click", () => {
         const token = ++runToken;
@@ -316,6 +354,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tick();
       });
       panel.querySelector("#flashReset").addEventListener("click", () => {
+        if (screen.querySelector("#systemCrashScreen")) return;
         runToken++;
         updateOs();
         status.textContent = "Сброшено. Виртуальное устройство готово.";
