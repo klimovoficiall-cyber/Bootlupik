@@ -257,6 +257,17 @@ document.addEventListener("DOMContentLoaded", () => {
       osSelect.addEventListener("change", () => { runToken++; updateOs(); });
       updateOs();
 
+      function applyHomeSkin(key) {
+        screen.classList.remove("home-os-nothing");
+        if (key === "nothing") {
+          screen.classList.add("home-os-nothing");
+          document.getElementById("weekday").textContent = "NOTHING TECHNOLOGY";
+          document.getElementById("month").textContent = "DOT MATRIX INTERFACE";
+        } else {
+          updateClock();
+        }
+      }
+
       function showError(key) {
         const item = errorCatalog[key];
         runToken++;
@@ -339,6 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (success) {
               bar.style.width = "100%";
               previewState.textContent = "SYSTEM READY";
+              applyHomeSkin(key);
               previewLine.textContent = p.success;
               previewSub.textContent = "Virtual first boot completed";
               status.textContent = "Редкий удачный исход! Виртуальная установка завершена.";
