@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#08090d">
   <meta name="description" content="BootLab — интерактивный браузерный симулятор интерфейса смартфона с Linux kernel panic Easter egg.">
   <title>BootLab — Phone Simulator</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main class="stage">
@@ -26,27 +26,27 @@
           </div>
 
           <div class="app-grid">
-            <button class="app" data-app="Настройки"><span class="icon settings">⚙</span><span>Настройки</span></button>
-            <button class="app" data-app="Safari"><span class="icon safari">◉</span><span>Safari</span></button>
-            <button class="app" data-app="Фото"><span class="icon photos">✿</span><span>Фото</span></button>
-            <button class="app" data-app="Камера"><span class="icon camera">◉</span><span>Камера</span></button>
-            <button class="app" data-app="App Store"><span class="icon store">A</span><span>App Store</span></button>
-            <button class="app" data-app="Музыка"><span class="icon music">♫</span><span>Музыка</span></button>
-            <button class="app" data-app="Погода"><span class="icon weather">☀</span><span>Погода</span></button>
-            <button class="app" data-app="BootLab"><span class="icon bootlab"><span>BL</span></span><span>BootLab</span></button>
+            <button type="button" class="app" data-app="Настройки"><span class="icon settings">⚙</span><span>Настройки</span></button>
+            <button type="button" class="app" data-app="Safari"><span class="icon safari">◉</span><span>Safari</span></button>
+            <button type="button" class="app" data-app="Фото"><span class="icon photos">✿</span><span>Фото</span></button>
+            <button type="button" class="app" data-app="Камера"><span class="icon camera">◉</span><span>Камера</span></button>
+            <button type="button" class="app" data-app="App Store"><span class="icon store">A</span><span>App Store</span></button>
+            <button type="button" class="app" data-app="Музыка"><span class="icon music">♫</span><span>Музыка</span></button>
+            <button type="button" class="app" data-app="Погода"><span class="icon weather">☀</span><span>Погода</span></button>
+            <button type="button" class="app" data-app="BootLab"><span class="icon bootlab"><span>BL</span></span><span>BootLab</span></button>
           </div>
 
           <div class="dock">
-            <button class="app" data-app="Телефон"><span class="icon phone-icon">⌕</span></button>
-            <button class="app" data-app="Сообщения"><span class="icon messages">●</span></button>
-            <button class="app" data-app="Браузер"><span class="icon browser">◎</span></button>
-            <button class="app" data-app="Музыка"><span class="icon music">♫</span></button>
+            <button type="button" class="app" data-app="Телефон"><span class="icon phone-icon">⌕</span></button>
+            <button type="button" class="app" data-app="Сообщения"><span class="icon messages">●</span></button>
+            <button type="button" class="app" data-app="Браузер"><span class="icon browser">◎</span></button>
+            <button type="button" class="app" data-app="Музыка"><span class="icon music">♫</span></button>
           </div>
           <div class="home-indicator"></div>
         </section>
 
         <section class="app-view hidden" id="appView">
-          <button class="back" id="backButton">‹</button>
+          <button type="button" class="back" id="backButton">‹</button>
           <div class="app-view-content">
             <div class="app-view-icon" id="viewIcon">⚙</div>
             <h2 id="viewTitle">Настройки</h2>
@@ -86,6 +86,6 @@
     </div>
     <footer><span class="brand-mark">◈</span> BOOTLAB <span class="footer-divider">/</span> BROWSER PHONE SIMULATOR</footer>
   </main>
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
