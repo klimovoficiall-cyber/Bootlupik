@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="BootLab — интерактивный браузерный симулятор интерфейса смартфона с Linux kernel panic Easter egg.">
+  <title>BootLab — Phone Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <div class="wallpaper"></div>
+        <div class="status-bar">
+          <span id="clock">9:41</span>
+          <div class="status-right"><span>●●●</span><span>◖</span><span class="battery">▰</span></div>
+        </div>
+
+        <section class="home" id="home">
+          <div class="date-widget">
+            <div class="weekday" id="weekday">ПОНЕДЕЛЬНИК</div>
+            <div class="date" id="date">22</div>
+            <div class="month" id="month">ДЕКАБРЯ</div>
+          </div>
+
+          <div class="app-grid">
+            <button class="app" data-app="Настройки"><span class="icon settings">⚙</span><span>Настройки</span></button>
+            <button class="app" data-app="Safari"><span class="icon safari">◉</span><span>Safari</span></button>
+            <button class="app" data-app="Фото"><span class="icon photos">✿</span><span>Фото</span></button>
+            <button class="app" data-app="Камера"><span class="icon camera">◉</span><span>Камера</span></button>
+            <button class="app" data-app="App Store"><span class="icon store">A</span><span>App Store</span></button>
+            <button class="app" data-app="Музыка"><span class="icon music">♫</span><span>Музыка</span></button>
+            <button class="app" data-app="Погода"><span class="icon weather">☀</span><span>Погода</span></button>
+            <button class="app" data-app="BootLab"><span class="icon bootlab"><span>BL</span></span><span>BootLab</span></button>
+          </div>
+
+          <div class="dock">
+            <button class="app" data-app="Телефон"><span class="icon phone-icon">⌕</span></button>
+            <button class="app" data-app="Сообщения"><span class="icon messages">●</span></button>
+            <button class="app" data-app="Браузер"><span class="icon browser">◎</span></button>
+            <button class="app" data-app="Музыка"><span class="icon music">♫</span></button>
+          </div>
+          <div class="home-indicator"></div>
+        </section>
+
+        <section class="app-view hidden" id="appView">
+          <button class="back" id="backButton">‹</button>
+          <div class="app-view-content">
+            <div class="app-view-icon" id="viewIcon">⚙</div>
+            <h2 id="viewTitle">Настройки</h2>
+            <p id="viewDescription">Это демонстрационный экран приложения.</p>
+          </div>
+          <div class="home-indicator"></div>
+        </section>
+
+        <section class="panic hidden" id="panic" aria-live="assertive">
+          <div class="panic-flash"></div>
+          <div class="panic-content">
+            <svg class="tux" viewBox="0 0 180 190" role="img" aria-label="Пингвин Tux">
+              <ellipse cx="90" cy="105" rx="61" ry="76" fill="#17191e"/>
+              <ellipse cx="90" cy="111" rx="39" ry="58" fill="#f4f4f2"/>
+              <circle cx="90" cy="45" r="42" fill="#17191e"/>
+              <ellipse cx="90" cy="62" rx="27" ry="25" fill="#f4f4f2"/>
+              <ellipse cx="78" cy="48" rx="5" ry="8" fill="#111"/>
+              <ellipse cx="102" cy="48" rx="5" ry="8" fill="#111"/>
+              <path d="M78 66 L102 66 L90 78 Z" fill="#f2a900"/>
+              <path d="M48 157 Q25 165 38 178 Q62 184 78 164" fill="#f2a900"/>
+              <path d="M132 157 Q155 165 142 178 Q118 184 102 164" fill="#f2a900"/>
+            </svg>
+            <div class="panic-label">BOOTLAB SYSTEM</div>
+            <h1>KERNEL PANIC</h1>
+            <p class="panic-subtitle">A fatal exception has occurred.</p>
+            <div class="panic-log">
+              <p>Kernel: Linux</p>
+              <p>CPU: virtual processor</p>
+              <p>BootLab: simulated crash</p>
+              <p class="panic-error">Kernel panic — not syncing: fatal exception</p>
+            </div>
+            <p class="restart-hint">Устройство остановлено</p>
+            <p class="refresh-hint">Обнови страницу, чтобы перезапустить симулятор</p>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer><span class="brand-mark">◈</span> BOOTLAB <span class="footer-divider">/</span> BROWSER PHONE SIMULATOR</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
