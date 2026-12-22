@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#08090d">
   <meta name="description" content="BootLab — интерактивный браузерный симулятор интерфейса смартфона с Linux kernel panic Easter egg.">
   <title>BootLab — Phone Simulator</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <main class="stage">
@@ -58,34 +58,36 @@
         <section class="panic hidden" id="panic" aria-live="assertive">
           <div class="panic-flash"></div>
           <div class="panic-content">
-            <svg class="tux" viewBox="0 0 180 190" role="img" aria-label="Пингвин Tux">
-              <ellipse cx="90" cy="105" rx="61" ry="76" fill="#17191e"/>
-              <ellipse cx="90" cy="111" rx="39" ry="58" fill="#f4f4f2"/>
-              <circle cx="90" cy="45" r="42" fill="#17191e"/>
-              <ellipse cx="90" cy="62" rx="27" ry="25" fill="#f4f4f2"/>
-              <ellipse cx="78" cy="48" rx="5" ry="8" fill="#111"/>
-              <ellipse cx="102" cy="48" rx="5" ry="8" fill="#111"/>
-              <path d="M78 66 L102 66 L90 78 Z" fill="#f2a900"/>
-              <path d="M48 157 Q25 165 38 178 Q62 184 78 164" fill="#f2a900"/>
-              <path d="M132 157 Q155 165 142 178 Q118 184 102 164" fill="#f2a900"/>
-            </svg>
-            <div class="panic-label">BOOTLAB SYSTEM</div>
-            <h1>KERNEL PANIC</h1>
-            <p class="panic-subtitle">A fatal exception has occurred.</p>
-            <div class="panic-log">
-              <p>Kernel: Linux</p>
-              <p>CPU: virtual processor</p>
-              <p>BootLab: simulated crash</p>
-              <p class="panic-error">Kernel panic — not syncing: fatal exception</p>
-            </div>
-            <p class="restart-hint">Устройство остановлено</p>
-            <p class="refresh-hint">Обнови страницу, чтобы перезапустить симулятор</p>
-          </div>
-        </section>
+  <div class="linux-brand">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Tux.svg" alt="Tux — символ Linux">
+    <span>GNU/Linux</span>
+  </div>
+  <div class="panic-console">
+    <div class="console-header">[  0.000000] Linux version 6.8.0-bootlab (root@bootlab)</div>
+    <div>[  0.000000] Command line: BOOT_IMAGE=/boot/vmlinuz</div>
+    <div>[  0.000000] x86/fpu: Supporting XSAVE feature 0x001</div>
+    <div>[  0.012481] ACPI: System description tables loaded</div>
+    <div>[  0.048219] Memory: 4096M available</div>
+    <div>[  0.103812] VFS: Mounted root (virtual filesystem)</div>
+    <div>[  0.221004] bootlab: starting interface</div>
+    <div class="console-gap">...</div>
+    <div class="console-call">Call Trace:</div>
+    <div> dump_stack_lvl+0x44/0x5c</div>
+    <div> panic+0x118/0x2f0</div>
+    <div> bootlab_simulated_fault+0x2c/0x40</div>
+    <div class="console-gap">---[ end trace 0000000000000000 ]---</div>
+    <div class="console-error">Kernel panic - not syncing: Attempted to terminate init! exitcode=0x0000000b</div>
+    <div class="console-muted">CPU: 0 PID: 1 Comm: init Not tainted 6.8.0-bootlab</div>
+    <div class="console-muted">Hardware name: BootLab Virtual Device</div>
+    <div class="console-stop">Please reboot your system.</div>
+  </div>
+  <p class="refresh-hint">Визуальная симуляция Linux Kernel Panic. Обнови страницу для перезапуска.</p>
+</div>
+</section>
       </div>
     </div>
     <footer><span class="brand-mark">◈</span> BOOTLAB <span class="footer-divider">/</span> BROWSER PHONE SIMULATOR</footer>
   </main>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
