@@ -72,3 +72,25 @@ footer{font:10px/1.4 monospace;letter-spacing:2px;color:#7e8797;display:flex;ali
 .console-stop{color:#f2f2f2;margin-top:12px!important;font-weight:700}
 .panic .refresh-hint{font:10px/1.5 ui-monospace,monospace;color:#777;margin-top:18px;border-top:1px solid #333;padding-top:10px}
 @media(min-width:420px){.panic-content{padding:24px 20px 40px}.panic-console{font-size:11px}}
+
+
+/* FlashLab: safe, browser-only firmware simulation */
+.flashlab{background:linear-gradient(145deg,#8a9cff,#4b54bc);font-size:34px;color:#fff}
+.flash-panel{margin:18px auto 0;max-width:330px;text-align:left;background:#171c29;color:#e8ecf5;border:1px solid #343d52;border-radius:18px;padding:16px;box-shadow:0 12px 30px #17223b25}
+.flash-kicker{font:10px ui-monospace,monospace;letter-spacing:2px;color:#91a7ff;margin-bottom:8px}
+.flash-panel h3{margin:0 0 7px;font-size:19px}
+.flash-note{font-size:11px!important;line-height:1.5;color:#aab3c5!important;margin:0 0 14px!important}
+.flash-label{display:block;font-size:11px;color:#b8c2d6;margin:12px 0 6px}
+.flash-select{width:100%;padding:11px;border-radius:10px;border:1px solid #46516b;background:#242c3e;color:#fff;font:13px inherit}
+.flash-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.flash-btn{border:0;border-radius:10px;padding:11px 8px;background:#6678e8;color:#fff;font-weight:700;font-size:11px;cursor:pointer}
+.flash-btn.secondary{background:#30394c;color:#dce4f8}
+.flash-progress{height:7px;background:#30394c;border-radius:10px;overflow:hidden;margin:12px 0 6px}
+.flash-progress>span{display:block;width:0;height:100%;background:linear-gradient(90deg,#6b83ff,#6be0c1);transition:width .25s}
+.flash-status{min-height:34px;font:10px/1.5 ui-monospace,monospace;color:#aeb9ce;overflow-wrap:anywhere}
+.flash-errors{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.flash-error-btn{border:1px solid #65444d;background:#33242c;color:#ffb5bd;border-radius:9px;padding:9px 5px;font:10px ui-monospace,monospace;cursor:pointer}
+.flash-error-output{display:none;margin-top:10px;padding:11px;border-radius:9px;background:#080b10;color:#ff8585;font:10px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.flash-error-output.visible{display:block}
+.app-view:has(.flash-panel){overflow-y:auto;padding-bottom:50px}
+.app-view:has(.flash-panel) .app-view-content{margin-top:14px}
