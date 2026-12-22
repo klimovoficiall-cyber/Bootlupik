@@ -158,7 +158,14 @@ document.addEventListener("DOMContentLoaded", () => {
         previewState.textContent = "BOOT MANAGER";
         previewLine.textContent = p.line;
         previewSub.textContent = p.sub;
-        status.textContent = "Шанс успеха: " + p.chance + "%. Остальное — разные виртуальные ошибки.";
+        const osWeights = weights[key];
+        const weightTotal = Object.values(osWeights).reduce((sum, weight) => sum + weight, 0);
+        status.textContent = "Успех: " + p.chance + "% · Ошибка: " + (100 - p.chance) + "%. Вероятности ошибок зависят от выбранной ОС.";
+        panel.querySelectorAll("[data-error]").forEach(button => {
+          const errorKey = button.dataset.error;
+          const chance = Math.round((100 - p.chance) * osWeights[errorKey] / weightTotal);
+          button.textContent = errorCatalog[errorKey].title + " · " + chance + "%";
+        });
         result.textContent = "";
         output.classList.remove("visible");
         bar.style.width = "0%";
