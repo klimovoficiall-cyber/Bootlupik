@@ -81,6 +81,15 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="flash-progress"><span id="flashBar"></span></div>
         <div class="flash-status" id="flashStatus">Ожидание. Выбери ОС и запусти симуляцию.</div>
         <div class="flash-result" id="flashResult"></div>
+        <div class="flash-terminal">
+          <div class="terminal-title"><span>● ● ●</span><b id="terminalTitle">ANDROID SHELL — SIMULATED</b><span>LOCAL</span></div>
+          <div class="terminal-screen" id="terminalScreen" role="log" aria-live="polite"><div class="terminal-welcome">BootLab Virtual Terminal v1.0<br>Это учебная консоль внутри сайта. Команды ничего не выполняют на телефоне.<br>Введи <b>help</b>, чтобы посмотреть список команд.</div></div>
+          <form class="terminal-form" id="terminalForm" autocomplete="off">
+            <label for="terminalInput">guest@bootlab:~$</label>
+            <input id="terminalInput" type="text" spellcheck="false" autocapitalize="off" placeholder="введи команду…" />
+            <button type="submit">↵</button>
+          </form>
+        </div>
         <div class="flash-label">Ручной просмотр системных ошибок</div>
         <div class="flash-errors">
           <button class="flash-error-btn" data-error="bootloop">BOOTLOOP</button>
@@ -110,13 +119,82 @@ document.addEventListener("DOMContentLoaded", () => {
       const previewSub = panel.querySelector("#flashPreviewSub");
       const previewName = panel.querySelector("#flashPreviewName");
       const previewState = panel.querySelector("#flashPreviewState");
+      const terminalScreen = panel.querySelector("#terminalScreen");
+      const terminalForm = panel.querySelector("#terminalForm");
+      const terminalInput = panel.querySelector("#terminalInput");
+      const terminalTitle = panel.querySelector("#terminalTitle");
+      let commandHistory = [];
+      let historyIndex = 0;
+      function writeTerminal(command, lines) {
+        const row = document.createElement("div");
+        row.className = "terminal-command";
+        row.textContent = "guest@bootlab:~$ " + command;
+        terminalScreen.append(row);
+        const outputRow = document.createElement("div");
+        outputRow.className = "terminal-output";
+        outputRow.textContent = lines;
+        terminalScreen.append(outputRow);
+        terminalScreen.scrollTop = terminalScreen.scrollHeight;
+      }
+      function runVirtualCommand(raw) {
+        const command = raw.trim();
+        if (!command) return;
+        const key = osSelect.value;
+        const osNames = {android:"Android AOSP 16 (BootLab virtual)",hyper:"Xiaomi HyperOS concept",linux:"postmarketOS / Linux 6.8.0-bootlab",ubuntu:"Ubuntu Touch concept",ios:"iOS concept (not real iOS)",windows:"Windows Phone concept",nothing:"Nothing OS concept"};
+        const commands = {
+          help: "Доступные команды:\nhelp       — список команд\nclear      — очистить экран\nuname -a   — сведения о виртуальном ядре\nls         — список виртуальных каталогов\npwd        — текущий каталог\nwhoami     — текущий пользователь\ncat /etc/os-release — информация об ОС\ndf -h      — виртуальное хранилище\nfree -h    — виртуальная память\ndmesg      — последние сообщения загрузки\nfastboot devices — виртуальные устройства\nadb devices      — виртуальные устройства\nreboot     — перезапустить симуляцию\nflash status — статус виртуальной прошивки\n\nКоманды работают только в этой консоли.",
+          "uname -a": "Linux bootlab 6.8.0-bootlab #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux (SIMULATED)",
+          ls: "system/  vendor/  boot/  recovery/  data/  metadata/  initramfs/",
+          pwd: "/home/guest",
+          whoami: "guest (virtual user)",
+          "cat /etc/os-release": "NAME=\"" + osNames[key] + "\"\nID=bootlab\nPRETTY_NAME=\"" + osNames[key] + "\"\nSIMULATION=true",
+          "df -h": "Filesystem      Size  Used Avail Use%\n/dev/vda1       32G   8G   24G  25% (virtual)",
+          "free -h": "              total   used   free\nMem:          4.0Gi  1.1Gi  2.9Gi (virtual)",
+          dmesg: "[    0.000] BootLab virtual kernel started\n[    0.120] Virtual storage detected\n[    0.340] Init process running\n[    0.510] UI session ready",
+          "fastboot devices": "(no physical devices)\nbootlab-virtual    SIMULATOR",
+          "adb devices": "List of devices attached\nbootlab-virtual    device (SIMULATED)",
+          "flash status": "Firmware simulator: READY\nTarget: " + osNames[key] + "\nPhysical device access: NONE"
+        };
+        if (command === "clear") { terminalScreen.replaceChildren(); return; }
+        if (command === "reboot") {
+          writeTerminal(command, "Rebooting virtual device…\n[ OK ] Boot simulation restarted. No real device was rebooted.");
+          previewState.textContent = "REBOOTED";
+          previewLine.textContent = profiles[key].line;
+          bar.style.width = "0%";
+          return;
+        }
+        if (Object.prototype.hasOwnProperty.call(commands, command)) {
+          writeTerminal(command, commands[command]);
+          return;
+        }
+        writeTerminal(command, "command not found: " + command + "\nType 'help' to see supported virtual commands.");
+      }
+      terminalForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const command = terminalInput.value;
+        if (!command.trim()) return;
+        commandHistory.push(command);
+        historyIndex = commandHistory.length;
+        runVirtualCommand(command);
+        terminalInput.value = "";
+      });
+      terminalInput.addEventListener("keydown", event => {
+        if (event.key === "ArrowUp") {
+          event.preventDefault();
+          if (historyIndex > 0) terminalInput.value = commandHistory[--historyIndex];
+        } else if (event.key === "ArrowDown") {
+          event.preventDefault();
+          if (historyIndex < commandHistory.length - 1) terminalInput.value = commandHistory[++historyIndex];
+          else { historyIndex = commandHistory.length; terminalInput.value = ""; }
+        }
+      });
       const profiles = {
-        android: {cls:"os-android",name:"ANDROID",kicker:"ANDROID / AOSP",title:"Android Flash Console",mark:"A",logo:"◉",line:"Waiting for virtual image…",sub:"AOSP recovery environment",states:["Checking boot image","Verifying virtual partitions","Starting Android runtime"],success:"ANDROID SYSTEM READY",chance:4},
-        hyper: {cls:"os-hyper",name:"HYPEROS",kicker:"XIAOMI / HYPEROS",title:"HyperOS MiFlash UI",mark:"mi",logo:"◈",line:"MiFlash virtual session ready",sub:"HyperOS fastboot concept",states:["Checking super image","Verifying dynamic partitions","Starting HyperOS UI"],success:"HYPEROS BOOTED",chance:3},
-        linux: {cls:"os-linux",name:"GNU/LINUX",kicker:"LINUX / POSTMARKETOS",title:"Linux Boot Terminal",mark:"$",logo:"⌘",line:"root@bootlab:~# _",sub:"initramfs environment",states:["Loading kernel image","Mounting virtual rootfs","Starting init process"],success:"LINUX LOGIN READY",chance:7},
-        ubuntu: {cls:"os-ubuntu",name:"UBUNTU TOUCH",kicker:"UBPORTS / UBUNTU TOUCH",title:"UBports Installer UI",mark:"u",logo:"◉",line:"Ubuntu Touch installer idle",sub:"Recovery and system image concept",states:["Checking system image","Preparing virtual system","Launching Lomiri shell"],success:"UBUNTU TOUCH STARTED",chance:5},
-        ios: {cls:"os-ios",name:"iOS CONCEPT",kicker:"APPLE / IOS CONCEPT",title:"Apple Restore Interface",mark:"●",logo:"●",line:"Waiting for restore package",sub:"Illustrative interface — not real iOS",states:["Inspecting restore bundle","Checking virtual firmware","Starting SpringBoard concept"],success:"IOS CONCEPT LOADED",chance:2},
-        windows: {cls:"os-windows",name:"WINDOWS PHONE",kicker:"WINDOWS / MOBILE CONCEPT",title:"Windows Device Recovery",mark:"⊞",logo:"⊞",line:"Device recovery is standing by",sub:"Windows Phone visual concept",states:["Checking FFU package","Preparing virtual image","Starting mobile shell"],success:"WINDOWS MOBILE STARTED",chance:4},
+        android: {cls:"os-android",name:"ANDROID",kicker:"ANDROID / AOSP",title:"Android Flash Console",mark:"A",logo:"◉",line:"Waiting for virtual image…",sub:"AOSP recovery environment",states:["Checking boot image","Verifying virtual partitions","Starting Android runtime"],success:"ANDROID SYSTEM READY",chance:38},
+        hyper: {cls:"os-hyper",name:"HYPEROS",kicker:"XIAOMI / HYPEROS",title:"HyperOS MiFlash UI",mark:"mi",logo:"◈",line:"MiFlash virtual session ready",sub:"HyperOS fastboot concept",states:["Checking super image","Verifying dynamic partitions","Starting HyperOS UI"],success:"HYPEROS BOOTED",chance:34},
+        linux: {cls:"os-linux",name:"GNU/LINUX",kicker:"LINUX / POSTMARKETOS",title:"Linux Boot Terminal",mark:"$",logo:"⌘",line:"root@bootlab:~# _",sub:"initramfs environment",states:["Loading kernel image","Mounting virtual rootfs","Starting init process"],success:"LINUX LOGIN READY",chance:45},
+        ubuntu: {cls:"os-ubuntu",name:"UBUNTU TOUCH",kicker:"UBPORTS / UBUNTU TOUCH",title:"UBports Installer UI",mark:"u",logo:"◉",line:"Ubuntu Touch installer idle",sub:"Recovery and system image concept",states:["Checking system image","Preparing virtual system","Launching Lomiri shell"],success:"UBUNTU TOUCH STARTED",chance:40},
+        ios: {cls:"os-ios",name:"iOS CONCEPT",kicker:"APPLE / IOS CONCEPT",title:"Apple Restore Interface",mark:"●",logo:"●",line:"Waiting for restore package",sub:"Illustrative interface — not real iOS",states:["Inspecting restore bundle","Checking virtual firmware","Starting SpringBoard concept"],success:"IOS CONCEPT LOADED",chance:28},
+        windows: {cls:"os-windows",name:"WINDOWS PHONE",kicker:"WINDOWS / MOBILE CONCEPT",title:"Windows Device Recovery",mark:"⊞",logo:"⊞",line:"Device recovery is standing by",sub:"Windows Phone visual concept",states:["Checking FFU package","Preparing virtual image","Starting mobile shell"],success:"WINDOWS MOBILE STARTED",chance:36},
         nothing: {cls:"os-nothing",name:"NOTHING OS",kicker:"NOTHING / OS CONCEPT",title:"Nothing Flash Interface",mark:"·",logo:"⠿",line:"Glyph recovery waiting",sub:"Nothing OS visual concept",states:["Scanning virtual payload","Checking system slots","Starting Glyph interface"],success:"NOTHING OS STARTED",chance:3}
       };
       const errorCatalog = {
@@ -149,6 +227,12 @@ document.addEventListener("DOMContentLoaded", () => {
       function updateOs() {
         const key = osSelect.value;
         const p = profiles[key];
+        terminalTitle.textContent = p.name + " — SIMULATED SHELL";
+        terminalScreen.replaceChildren();
+        const welcome = document.createElement("div");
+        welcome.className = "terminal-welcome";
+        welcome.textContent = "BootLab Virtual Terminal · " + p.name + "\\nType help to list available commands.";
+        terminalScreen.append(welcome);
         panel.className = "flash-panel " + p.cls;
         panel.querySelector("#flashMark").textContent = p.mark;
         panel.querySelector("#flashKicker").textContent = p.kicker;
