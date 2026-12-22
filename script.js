@@ -29,7 +29,8 @@ document.addEventListener("DOMContentLoaded", () => {
     "Погода": ["☀", "Погода", "Погода: ясно. Это демонстрационные данные."],
     "Телефон": ["⌕", "Телефон", "Нет недавних вызовов."],
     "Сообщения": ["●", "Сообщения", "Нет новых сообщений."],
-    "Браузер": ["◎", "Браузер", "Это просто экран браузера-муляжа."]
+    "Браузер": ["◎", "Браузер", "Это просто экран браузера-муляжа."],
+    "Прошивка": ["↻", "FlashLab", "Виртуальная лаборатория прошивок"]
   };
 
   const samplePhotos = [
@@ -51,8 +52,78 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("viewTitle").textContent = info[1];
     document.getElementById("viewDescription").textContent = info[2];
 
-    const oldGallery = appViewContent.querySelector(".photos-gallery");
-    if (oldGallery) oldGallery.remove();
+    appViewContent.querySelectorAll(".photos-gallery,.flash-panel").forEach(el => el.remove());
+
+    if (name === "Прошивка") {
+      const panel = document.createElement("div");
+      panel.className = "flash-panel";
+      panel.innerHTML = `
+        <div class="flash-kicker">BOOTLAB / VIRTUAL DEVICE</div>
+        <h3>Firmware Lab</h3>
+        <p class="flash-note">Только браузерная симуляция. Настоящий телефон не подключается, разделы памяти не меняются.</p>
+        <label class="flash-label" for="flashOs">Операционная система</label>
+        <select class="flash-select" id="flashOs">
+          <option>Android / AOSP</option><option>Linux (postmarketOS)</option><option>Ubuntu Touch</option><option>iOS (концепт)</option><option>Windows Phone (концепт)</option><option>HyperOS (концепт)</option><option>Nothing OS (концепт)</option>
+        </select>
+        <div class="flash-actions"><button class="flash-btn" id="flashStart">Начать симуляцию</button><button class="flash-btn secondary" id="flashReset">Сбросить</button></div>
+        <div class="flash-progress"><span id="flashBar"></span></div>
+        <div class="flash-status" id="flashStatus">Ожидание команды. Выбери систему.</div>
+        <div class="flash-label">Вызвать виртуальную ошибку</div>
+        <div class="flash-errors">
+          <button class="flash-error-btn" data-error="bootloop">BOOTLOOP</button>
+          <button class="flash-error-btn" data-error="kernel">KERNEL PANIC</button>
+          <button class="flash-error-btn" data-error="mount">FAILED TO MOUNT</button>
+          <button class="flash-error-btn" data-error="edl">EDL MODE</button>
+          <button class="flash-error-btn" data-error="verity">AVB / VERITY</button>
+          <button class="flash-error-btn" data-error="init">INIT CRASH</button>
+        </div>
+        <pre class="flash-error-output" id="flashError"></pre>
+      `;
+      appViewContent.append(panel);
+      const status = panel.querySelector("#flashStatus");
+      const bar = panel.querySelector("#flashBar");
+      const output = panel.querySelector("#flashError");
+      let runToken = 0;
+      panel.querySelector("#flashStart").addEventListener("click", () => {
+        const token = ++runToken;
+        const os = panel.querySelector("#flashOs").value;
+        const steps = ["Проверка виртуального образа…","Проверка совместимости…","Подготовка виртуальных разделов…","Запись демонстрационных данных…","Проверка загрузочной записи…","Готово: виртуальная система загружена."];
+        let n = 0;
+        output.classList.remove("visible");
+        bar.style.width = "0%";
+        status.textContent = os + ": запуск симуляции…";
+        const tick = () => {
+          if (token !== runToken) return;
+          status.textContent = steps[n];
+          bar.style.width = Math.round(((n + 1) / steps.length) * 100) + "%";
+          n++;
+          if (n < steps.length) setTimeout(tick, 650);
+          else status.textContent += " Реальное устройство не затронуто.";
+        };
+        tick();
+      });
+      panel.querySelector("#flashReset").addEventListener("click", () => {
+        runToken++;
+        bar.style.width = "0%";
+        status.textContent = "Симуляция сброшена. Устройство виртуальное.";
+        output.classList.remove("visible");
+      });
+      const errors = {
+        bootloop: "BOOT FAILED\nDevice entered a simulated boot loop.\nCause: virtual boot process restarted repeatedly.",
+        kernel: "Kernel panic - not syncing: Fatal exception\nCPU: 0 PID: 1 Comm: init\nCall Trace:\n bootlab_fault+0x20/0x40\n panic+0x118/0x2f0",
+        mount: "VFS: Unable to mount root fs on unknown-block(0,0)\nKernel panic - not syncing: VFS mount failure",
+        edl: "QUALCOMM HS-USB 9008 (SIMULATED)\nEDL MODE\nVirtual emergency download state. No USB device is accessed.",
+        verity: "dm-verity: data corruption detected (SIMULATED)\nAVB: verification failed\nBoot state: orange",
+        init: "init: critical process exited (SIMULATED)\nKernel panic - not syncing: Attempted to terminate init!"
+      };
+      panel.querySelectorAll("[data-error]").forEach(button => button.addEventListener("click", () => {
+        runToken++;
+        bar.style.width = "0%";
+        status.textContent = "Вызвана учебная ошибка: " + button.dataset.error.toUpperCase();
+        output.textContent = errors[button.dataset.error];
+        output.classList.add("visible");
+      }));
+    }
 
     if (name === "Фото") {
       const gallery = document.createElement("div");
