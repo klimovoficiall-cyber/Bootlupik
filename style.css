@@ -94,3 +94,30 @@ footer{font:10px/1.4 monospace;letter-spacing:2px;color:#7e8797;display:flex;ali
 .flash-error-output.visible{display:block}
 .app-view:has(.flash-panel){overflow-y:auto;padding-bottom:50px}
 .app-view:has(.flash-panel) .app-view-content{margin-top:14px}
+
+
+/* FlashLab OS-specific skins and weighted-outcome display */
+.flash-os-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.flash-os-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:#ffffff18;border:1px solid #ffffff25;font-size:22px;font-weight:800}
+.flash-os-header h3{margin:2px 0 0;font-size:17px}
+.flash-os-preview{border:1px solid var(--os-border,#46516b);background:var(--os-preview,#101725);border-radius:13px;overflow:hidden;margin:12px 0;color:var(--os-text,#e8ecf5)}
+.flash-preview-top{display:flex;justify-content:space-between;padding:8px 10px;background:var(--os-top,#222d43);font:9px ui-monospace,monospace;letter-spacing:1px}
+.flash-preview-body{min-height:112px;padding:13px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.flash-preview-logo{font-size:30px;font-weight:800;line-height:1.2}
+.flash-preview-body #flashPreviewLine{font:11px ui-monospace,monospace}
+.flash-preview-sub{font:9px ui-monospace,monospace;opacity:.65}
+.flash-result{min-height:18px;margin:8px 0;font:10px/1.5 ui-monospace,monospace;color:#c7d2e8}
+.flash-result.failed{color:#ff8585}.flash-result.succeeded{color:#73e5b0;font-weight:800}
+.flash-panel{--os-border:#46516b;--os-preview:#101725;--os-top:#222d43;--os-text:#e8ecf5}
+.flash-panel.os-hyper{--os-border:#e77b52;--os-preview:#211915;--os-top:#65331f;--os-text:#ffe4d8}
+.flash-panel.os-linux{--os-border:#69b98b;--os-preview:#07140d;--os-top:#153b27;--os-text:#c8f5d8;font-family:ui-monospace,monospace}
+.flash-panel.os-ubuntu{--os-border:#e17c55;--os-preview:#21120e;--os-top:#6b2e1a;--os-text:#ffe2d5}
+.flash-panel.os-ios{--os-border:#9ca8bd;--os-preview:#111722;--os-top:#303b4e;--os-text:#edf3ff}
+.flash-panel.os-windows{--os-border:#54a9e8;--os-preview:#081b2a;--os-top:#07558a;--os-text:#d9f0ff}
+.flash-panel.os-nothing{--os-border:#d6d6d6;--os-preview:#101010;--os-top:#282828;--os-text:#fff}
+.flash-panel.os-hyper .flash-os-mark{border-radius:50%;background:#e66a3c;color:#fff}
+.flash-panel.os-linux .flash-os-mark{font-family:monospace}
+.flash-panel.os-ubuntu .flash-os-mark{border-radius:50%;background:#dd4814}
+.flash-panel.os-ios .flash-os-mark{border-radius:50%;background:linear-gradient(145deg,#b8c5d9,#64738a);color:#18202b}
+.flash-panel.os-windows .flash-os-mark{background:#0878c9}
+.flash-panel.os-nothing .flash-os-mark{border-radius:50%;background:#fff;color:#111}
